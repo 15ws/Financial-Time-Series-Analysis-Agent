@@ -1,0 +1,2 @@
+-r requirements.txt
+taskweaver==0.0.12

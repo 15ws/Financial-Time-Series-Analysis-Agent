@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "query": "复盘最近120个交易日，重点看均线趋势、RSI、风险、ADF、异常和成交量。",
+  "nodes": [
+    {
+      "node": "plan_request",
+      "message": "自然语言 → 分析规格",
+      "lookback": 120,
+      "focus": [
+        "trend",
+        "momentum",
+        "risk",
+        "stationarity",
+        "anomaly",
+        "volume"
+      ],
+      "contamination": 0.05
+    },
+    {
+      "node": "load_and_validate",
+      "message": "CSV 清洗完成：518 行",
+      "warnings": 1
+    },
+    {
+      "node": "calculate_metrics",
+      "message": "Pandas 指标、风险摘要与 ADF 完成",
+      "rows": 120
+    },
+    {
+      "node": "detect_anomalies",
+      "message": "IsolationForest 完成：6 个异常标记",
+      "random_state": 42,
+      "retry": 0
+    },
+    {
+      "node": "validate_results",
+      "message": "后端结果校验：15/15 通过",
+      "failed": []
+    },
+    {
+      "node": "code_review",
+      "message": "在线 TaskWeaver CodeInterpreter 代码复核成功（SUCCESS）",
+      "attempt": 1,
+      "execution_outcome": "SUCCESS",
+      "code_blocks": 2,
+      "round_id": "round-20261221-125814-e38aeea0"
+    },
+    {
+      "node": "interpret",
+      "message": "TaskWeaver 解读通过结构与 grounding 校验",
+      "attempt": 1,
+      "issues": 0
+    },
+    {
+      "node": "generate_charts",
+      "message": "生成 3 张 PNG 图表"
+    },
+    {
+      "node": "write_report",
+      "message": "结构化报告与 Markdown 已输出"
+    }
+  ],
+  "retry_counts": {
+    "anomaly": 0,
+    "grounding": 0,
+    "interpretation_attempts": 1
+  },
+  "interpretation_history": [
+    {
+      "attempt": 1,
+      "passed": true,
+      "issues": [],
+      "mode": "taskweaver_live_model"
+    }
+  ],
+  "code_review": {
+    "passed": true,
+    "execution_outcome": "SUCCESS",
+    "attempt_count": 1,
+    "round_id": "round-20261221-125814-e38aeea0",
+    "review_summary": "实际执行状态：SUCCESS。CodeInterpreter 已在本地读取 [stock_daily.csv](data/raw/stock_daily.csv) 并完成复核，未联网、未修改源文件。\n\n复核窗口结果：\n- 窗口记录数：120\n- 最后日期：2025-06-01\n- 最后收盘价：115.981721（与后端参考值 115.981721 一致）\n- 最后一条 MA5：116.277324（与参考值 116.277324 一致）\n- 最后一条 MA20：118.428636（与参考值 118.428636 一致）\n- 最后一条日收益率：-0.976773%\n- 窗口最高收盘价：131.180570（与参考值 131.18057 一致）\n- 窗口最低收盘价：113.850662（与参考值 113.850662 一致）\n\n结论：可核对的后端参考值均与实际计算结果一致。",
+    "attempts": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "execution_outcome": "SUCCESS",
+        "raw_execution_statuses": [
+          "NONE",
+          "SUCCESS"
+        ],
+        "code_blocks": 2,
+        "round_id": "round-20261221-125814-e38aeea0"
+      }
+    ]
+  },
+  "taskweaver_trace": {
+    "round_id": "round-20261221-125814-e38aeea0",
+    "code_blocks": [
+      "import pandas as pd\n\ncsv_path = r\"data/raw/stock_daily.csv\"\n\ndf = pd.read_csv(csv_path)\nprint(\"原始列名:\", list(df.columns))\nprint(\"原始记录数:\", len(df))\n\n# 解析日期、转换收盘价为数值\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf[\"close\"] = pd.to_numeric(df[\"close\"], errors=\"coerce\")\n\n# 按日期升序排序\n df = df.sort_values(\"date\", ascending=True)\n# 按日期去重保留最后一条\ndf = df.drop_duplicates(subset=\"date\", keep=\"last\")\n\n# 取最后120条作为复核窗口\nwindow = df.tail(120).copy()\n\n# 计算指标\nma5 = window[\"close\"].rolling(5).mean().iloc[-1]\nma20 = window[\"close\"].rolling(20).mean().iloc[-1]\ndaily_return = window[\"close\"].pct_change(fill_method=None) * 100\nlast_daily_return = daily_return.iloc[-1]\nmax_close = window[\"close\"].max()\nmin_close = window[\"close\"].min()\nrecord_count = len(window)\nlast_date = window[\"date\"].iloc[-1]\nlast_close = window[\"close\"].iloc[-1]\n\nprint(\"===== 复核结果 =====\")\nprint(\"窗口记录数:\", record_count)\nprint(\"最后日期:\", last_date)\nprint(\"最后收盘价:\", last_close)\nprint(\"最后一条 MA5:\", ma5)\nprint(\"最后一条 MA20:\", ma20)\nprint(\"最后一条日收益率(%):\", last_daily_return)\nprint(\"窗口最高收盘价:\", max_close)\nprint(\"窗口最低收盘价:\", min_close)\n\nrecord_count, last_date, last_close, ma5, ma20, last_daily_return, max_close, min_close",
+      "import pandas as pd\n\ncsv_path = r\"data/raw/stock_daily.csv\"\n\ndf = pd.read_csv(csv_path)\nprint(\"原始列名:\", list(df.columns))\nprint(\"原始记录数:\", len(df))\n\n# 解析日期、转换收盘价为数值\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf[\"close\"] = pd.to_numeric(df[\"close\"], errors=\"coerce\")\n\n# 按日期升序排序\ndf = df.sort_values(\"date\", ascending=True)\n\n# 按日期去重，保留最后一条\ndf = df.drop_duplicates(subset=\"date\", keep=\"last\")\n\n# 取最后120条作为复核窗口\nwindow = df.tail(120).copy()\n\n# 计算指标\nma5 = window[\"close\"].rolling(5).mean().iloc[-1]\nma20 = window[\"close\"].rolling(20).mean().iloc[-1]\ndaily_return = window[\"close\"].pct_change(fill_method=None) * 100\nlast_daily_return = daily_return.iloc[-1]\nmax_close = window[\"close\"].max()\nmin_close = window[\"close\"].min()\nrecord_count = len(window)\nlast_date = window[\"date\"].iloc[-1]\nlast_close = window[\"close\"].iloc[-1]\n\nprint(\"===== 复核结果 =====\")\nprint(\"窗口记录数:\", record_count)\nprint(\"最后日期:\", last_date)\nprint(\"最后收盘价:\", last_close)\nprint(\"最后一条 MA5:\", ma5)\nprint(\"最后一条 MA20:\", ma20)\nprint(\"最后一条日收益率(%):\", last_daily_return)\nprint(\"窗口最高收盘价:\", max_close)\nprint(\"窗口最低收盘价:\", min_close)\n\nrecord_count, last_date, last_close, ma5, ma20, last_daily_return, max_close, min_close"
+    ],
+    "execution_statuses": [
+      "NONE",
+      "SUCCESS"
+    ],
+    "execution_outcome": "SUCCESS",
+    "execution_results": [
+      "No code is executed due to code verification failure.",
+      "The execution of the generated python code above has succeeded\n\nThe result of above Python code after execution is:\n(120,\n Timestamp('2025-06-01 00:00:00'),\n np.float64(115.9817210265178),\n np.float64(116.27732393807123),\n np.float64(118.42863602424879),\n np.float64(-0.9767728461279823),\n np.float64(131.18056983575477),\n np.float64(113.8506622451222))"
+    ],
+    "artifact_paths": []
+  },
+  "taskweaver_interpretation_trace": {
+    "round_id": "round-20261221-125842-8444eea5",
+    "code_blocks": [],
+    "execution_statuses": [],
+    "execution_outcome": "NOT_EXECUTED",
+    "execution_results": [],
+    "artifact_paths": []
+  },
+  "failure_path": "",
+  "error": ""
+}

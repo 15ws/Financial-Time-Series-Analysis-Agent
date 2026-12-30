@@ -1,0 +1,446 @@
+{
+  "schema_version": "1.0",
+  "report_type": "financial_time_series_review",
+  "generated_at": "2026-12-21T12:59:12.065805+00:00",
+  "status": "passed",
+  "request": {
+    "query": "复盘最近120个交易日，重点看均线趋势、RSI、风险、ADF、异常和成交量。",
+    "spec": {
+      "query": "复盘最近120个交易日，重点看均线趋势、RSI、风险、ADF、异常和成交量。",
+      "lookback_requested": 120,
+      "lookback": 120,
+      "focus": [
+        "trend",
+        "momentum",
+        "risk",
+        "stationarity",
+        "anomaly",
+        "volume"
+      ],
+      "focus_labels": [
+        "价格趋势",
+        "动量",
+        "风险收益",
+        "平稳性",
+        "异常点",
+        "成交量"
+      ],
+      "anomaly_contamination": 0.05,
+      "random_state": 42
+    }
+  },
+  "provenance": {
+    "engine": "TaskWeaver + LangGraph",
+    "interpretation_mode": "taskweaver_live_model",
+    "model": "deepseek-flash",
+    "numeric_authority": "本地确定性金融工具；LLM 只负责基于证据的解读",
+    "taskweaver_trace": {
+      "round_id": "round-20261221-125814-e38aeea0",
+      "code_blocks": [
+        "import pandas as pd\n\ncsv_path = r\"data/raw/stock_daily.csv\"\n\ndf = pd.read_csv(csv_path)\nprint(\"原始列名:\", list(df.columns))\nprint(\"原始记录数:\", len(df))\n\n# 解析日期、转换收盘价为数值\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf[\"close\"] = pd.to_numeric(df[\"close\"], errors=\"coerce\")\n\n# 按日期升序排序\n df = df.sort_values(\"date\", ascending=True)\n# 按日期去重保留最后一条\ndf = df.drop_duplicates(subset=\"date\", keep=\"last\")\n\n# 取最后120条作为复核窗口\nwindow = df.tail(120).copy()\n\n# 计算指标\nma5 = window[\"close\"].rolling(5).mean().iloc[-1]\nma20 = window[\"close\"].rolling(20).mean().iloc[-1]\ndaily_return = window[\"close\"].pct_change(fill_method=None) * 100\nlast_daily_return = daily_return.iloc[-1]\nmax_close = window[\"close\"].max()\nmin_close = window[\"close\"].min()\nrecord_count = len(window)\nlast_date = window[\"date\"].iloc[-1]\nlast_close = window[\"close\"].iloc[-1]\n\nprint(\"===== 复核结果 =====\")\nprint(\"窗口记录数:\", record_count)\nprint(\"最后日期:\", last_date)\nprint(\"最后收盘价:\", last_close)\nprint(\"最后一条 MA5:\", ma5)\nprint(\"最后一条 MA20:\", ma20)\nprint(\"最后一条日收益率(%):\", last_daily_return)\nprint(\"窗口最高收盘价:\", max_close)\nprint(\"窗口最低收盘价:\", min_close)\n\nrecord_count, last_date, last_close, ma5, ma20, last_daily_return, max_close, min_close",
+        "import pandas as pd\n\ncsv_path = r\"data/raw/stock_daily.csv\"\n\ndf = pd.read_csv(csv_path)\nprint(\"原始列名:\", list(df.columns))\nprint(\"原始记录数:\", len(df))\n\n# 解析日期、转换收盘价为数值\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf[\"close\"] = pd.to_numeric(df[\"close\"], errors=\"coerce\")\n\n# 按日期升序排序\ndf = df.sort_values(\"date\", ascending=True)\n\n# 按日期去重，保留最后一条\ndf = df.drop_duplicates(subset=\"date\", keep=\"last\")\n\n# 取最后120条作为复核窗口\nwindow = df.tail(120).copy()\n\n# 计算指标\nma5 = window[\"close\"].rolling(5).mean().iloc[-1]\nma20 = window[\"close\"].rolling(20).mean().iloc[-1]\ndaily_return = window[\"close\"].pct_change(fill_method=None) * 100\nlast_daily_return = daily_return.iloc[-1]\nmax_close = window[\"close\"].max()\nmin_close = window[\"close\"].min()\nrecord_count = len(window)\nlast_date = window[\"date\"].iloc[-1]\nlast_close = window[\"close\"].iloc[-1]\n\nprint(\"===== 复核结果 =====\")\nprint(\"窗口记录数:\", record_count)\nprint(\"最后日期:\", last_date)\nprint(\"最后收盘价:\", last_close)\nprint(\"最后一条 MA5:\", ma5)\nprint(\"最后一条 MA20:\", ma20)\nprint(\"最后一条日收益率(%):\", last_daily_return)\nprint(\"窗口最高收盘价:\", max_close)\nprint(\"窗口最低收盘价:\", min_close)\n\nrecord_count, last_date, last_close, ma5, ma20, last_daily_return, max_close, min_close"
+      ],
+      "execution_statuses": [
+        "NONE",
+        "SUCCESS"
+      ],
+      "execution_outcome": "SUCCESS",
+      "execution_results": [
+        "No code is executed due to code verification failure.",
+        "The execution of the generated python code above has succeeded\n\nThe result of above Python code after execution is:\n(120,\n Timestamp('2025-06-01 00:00:00'),\n np.float64(115.9817210265178),\n np.float64(116.27732393807123),\n np.float64(118.42863602424879),\n np.float64(-0.9767728461279823),\n np.float64(131.18056983575477),\n np.float64(113.8506622451222))"
+      ],
+      "artifact_paths": []
+    },
+    "taskweaver_interpretation_trace": {
+      "round_id": "round-20261221-125842-8444eea5",
+      "code_blocks": [],
+      "execution_statuses": [],
+      "execution_outcome": "NOT_EXECUTED",
+      "execution_results": [],
+      "artifact_paths": []
+    },
+    "code_review": {
+      "passed": true,
+      "execution_outcome": "SUCCESS",
+      "attempt_count": 1,
+      "round_id": "round-20261221-125814-e38aeea0",
+      "review_summary": "实际执行状态：SUCCESS。CodeInterpreter 已在本地读取 [stock_daily.csv](data/raw/stock_daily.csv) 并完成复核，未联网、未修改源文件。\n\n复核窗口结果：\n- 窗口记录数：120\n- 最后日期：2025-06-01\n- 最后收盘价：115.981721（与后端参考值 115.981721 一致）\n- 最后一条 MA5：116.277324（与参考值 116.277324 一致）\n- 最后一条 MA20：118.428636（与参考值 118.428636 一致）\n- 最后一条日收益率：-0.976773%\n- 窗口最高收盘价：131.180570（与参考值 131.18057 一致）\n- 窗口最低收盘价：113.850662（与参考值 113.850662 一致）\n\n结论：可核对的后端参考值均与实际计算结果一致。",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "execution_outcome": "SUCCESS",
+          "raw_execution_statuses": [
+            "NONE",
+            "SUCCESS"
+          ],
+          "code_blocks": 2,
+          "round_id": "round-20261221-125814-e38aeea0"
+        }
+      ]
+    },
+    "retry_counts": {
+      "anomaly_retries": 0,
+      "interpretation_attempts": 1,
+      "grounding_retries": 0
+    },
+    "interpretation_history": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "issues": [],
+        "mode": "taskweaver_live_model"
+      }
+    ]
+  },
+  "data_quality": {
+    "source_file": "stock_daily.csv",
+    "raw_rows": 518,
+    "clean_rows": 518,
+    "duplicate_dates_removed": 0,
+    "was_sorted": true,
+    "weekend_rows": 148,
+    "missing_close": 0,
+    "missing_volume": 0,
+    "has_volume": true,
+    "start": "2024-01-01",
+    "end": "2025-06-01",
+    "max_calendar_gap_days": 1,
+    "warnings": [
+      "数据含 148 条周末记录，请确认数据口径；本项目不自动过滤周末，以免改变样本。"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "trend",
+      "label": "价格趋势",
+      "value": "最新收盘 115.98，区间涨跌 -4.06%",
+      "detail": "2025-02-02 至 2025-06-01，收盘价由 120.89 变为 115.98，区间涨跌幅 -4.06%，区间最高 131.18、最低 113.85。最新 MA5=116.28、MA10=116.92、MA20=118.43、MA60=118.93，均线形态：均线空头排列。"
+    },
+    {
+      "id": "momentum",
+      "label": "动量",
+      "value": "RSI14=39.45（偏弱区）",
+      "detail": "RSI14 为 39.45，处于偏弱区；MACD=-0.9924，信号线=-0.7308，柱值=-0.2616。RSI 是区间动量而非买卖指令。"
+    },
+    {
+      "id": "risk",
+      "label": "风险收益",
+      "value": "年化波动 16.15%，最大回撤 -13.21%",
+      "detail": "年化波动率为 16.15%，窗口最大回撤为 -13.21%，夏普比率为 -0.47。波动与回撤反映历史样本风险，夏普比率按无风险利率 0 近似。"
+    },
+    {
+      "id": "stationarity",
+      "label": "平稳性",
+      "value": "ADF 收盘价 p=0.3766；日收益 p=0.0000",
+      "detail": "ADF 原假设为存在单位根。收盘价检验统计量 -1.8078，p=0.3766，结论：p=0.3766 ≥ α=0.05，不能拒绝存在单位根的原假设，未发现显著平稳证据。 日收益率检验统计量 -9.7470，p=0.0000，结论：p=0.0000 < α=0.05，拒绝存在单位根的原假设，序列在该显著性下平稳。"
+    },
+    {
+      "id": "anomaly",
+      "label": "异常点",
+      "value": "Isolation Forest 标记 6 个异常点，占窗口 5.00%",
+      "detail": "Isolation Forest 在 120 个观测中标记 6 个异常点，占窗口 5.00%，设定比例 5.00%，数量校验范围 [1, 9]；最近异常日：2025-04-24、2025-04-30、2025-05-17。异常点是相对样本分布的数据驱动信号，不等同于基本面事件。"
+    },
+    {
+      "id": "volume",
+      "label": "成交量",
+      "value": "最新成交量 67,932，为窗口均量 1.46 倍",
+      "detail": "最新成交量为 67,932，窗口平均成交量为 46,529，量比（最新/均值）为 1.46。该量比只描述相对窗口均量，不构成资金流向判断。"
+    }
+  ],
+  "metrics": {
+    "window": {
+      "rows": 120,
+      "start": "2025-02-02",
+      "end": "2025-06-01"
+    },
+    "price": {
+      "start_close": 120.885342,
+      "last_close": 115.981721,
+      "period_return_pct": -4.056423,
+      "period_high": 131.18057,
+      "period_low": 113.850662
+    },
+    "moving_averages": {
+      "ma5": 116.277324,
+      "ma10": 116.918909,
+      "ma20": 118.428636,
+      "ma60": 118.927522,
+      "trend_label": "均线空头排列"
+    },
+    "momentum": {
+      "rsi14": 39.454617,
+      "rsi_label": "偏弱区",
+      "macd": -0.992431,
+      "macd_signal": -0.730792,
+      "macd_histogram": -0.261639
+    },
+    "risk": {
+      "annualized_volatility_pct": 16.150114,
+      "max_drawdown_pct": -13.210727,
+      "sharpe_ratio": -0.470084,
+      "risk_free_rate": 0.0,
+      "trading_days_per_year": 252,
+      "notes": "年化波动率按日收益率样本标准差×√252；最大回撤按窗口内收盘价计算；夏普比率以无风险利率 0 近似。"
+    },
+    "volume": {
+      "available": true,
+      "latest": 67932.0,
+      "average": 46529.416667,
+      "latest_vs_average_ratio": 1.45998
+    }
+  },
+  "stationarity": {
+    "test": "Augmented Dickey-Fuller",
+    "null_hypothesis": "存在单位根（非平稳）",
+    "significance": 0.05,
+    "close": {
+      "statistic": -1.807811,
+      "p_value": 0.376591,
+      "lags": 1,
+      "nobs": 118,
+      "critical_values": {
+        "1%": -3.487022,
+        "5%": -2.886363,
+        "10%": -2.580009
+      },
+      "is_stationary": false,
+      "conclusion": "p=0.3766 ≥ α=0.05，不能拒绝存在单位根的原假设，未发现显著平稳证据。"
+    },
+    "returns": {
+      "statistic": -9.747004,
+      "p_value": 0.0,
+      "lags": 0,
+      "nobs": 119,
+      "critical_values": {
+        "1%": -3.486535,
+        "5%": -2.886151,
+        "10%": -2.579896
+      },
+      "is_stationary": true,
+      "conclusion": "p=0.0000 < α=0.05，拒绝存在单位根的原假设，序列在该显著性下平稳。"
+    }
+  },
+  "anomalies": {
+    "model": "isolation_forest_v1",
+    "estimator": "sklearn.ensemble.IsolationForest",
+    "n_estimators": 200,
+    "random_state": 42,
+    "features": [
+      "daily_return",
+      "volatility_10",
+      "volume_change"
+    ],
+    "contamination": 0.05,
+    "window_rows": 120,
+    "count": 6,
+    "rate_pct": 5.0,
+    "expected_range": [
+      1,
+      9
+    ],
+    "points": [
+      {
+        "date": "2025-03-03",
+        "close": 129.881447,
+        "daily_return_pct": 0.6605,
+        "volume": 66638.0,
+        "anomaly_score": 0.671645
+      },
+      {
+        "date": "2025-04-03",
+        "close": 118.056962,
+        "daily_return_pct": -0.5353,
+        "volume": 71413.0,
+        "anomaly_score": 0.584468
+      },
+      {
+        "date": "2025-04-23",
+        "close": 122.100136,
+        "daily_return_pct": 3.1456,
+        "volume": 43742.0,
+        "anomaly_score": 0.697818
+      },
+      {
+        "date": "2025-04-24",
+        "close": 123.47264,
+        "daily_return_pct": 1.1241,
+        "volume": 79669.0,
+        "anomaly_score": 0.593436
+      },
+      {
+        "date": "2025-04-30",
+        "close": 118.048667,
+        "daily_return_pct": -1.4013,
+        "volume": 51755.0,
+        "anomaly_score": 0.591158
+      },
+      {
+        "date": "2025-05-17",
+        "close": 120.392026,
+        "daily_return_pct": -1.3514,
+        "volume": 63947.0,
+        "anomaly_score": 0.633602
+      }
+    ]
+  },
+  "interpretation": {
+    "headline": "窗口内价格温和回落，趋势与动量偏弱，风险收益及异常点需结合样本背景解读。",
+    "summary": "收盘价由120.89变为115.98，区间涨跌幅-4.06%，均线呈空头排列。RSI14为39.45，MACD柱值为-0.2616，动量表现偏弱。年化波动率为16.15%，最大回撤为-13.21%，夏普比率为-0.47，历史风险收益特征偏弱。",
+    "observations": [
+      {
+        "finding_id": "trend",
+        "comment": "收盘价由120.89变为115.98，区间涨跌幅-4.06%，且均线空头排列，价格趋势偏弱。"
+      },
+      {
+        "finding_id": "momentum",
+        "comment": "RSI14为39.45，处于偏弱区；MACD为-0.9924、信号线为-0.7308、柱值为-0.2616，动量信号偏弱。"
+      },
+      {
+        "finding_id": "risk",
+        "comment": "年化波动率为16.15%，最大回撤为-13.21%，夏普比率为-0.47，反映历史样本风险收益特征偏弱。"
+      },
+      {
+        "finding_id": "stationarity",
+        "comment": "收盘价ADF检验p=0.3766，不能拒绝存在单位根的原假设；日收益率p=0.0000，在该显著性下平稳。"
+      },
+      {
+        "finding_id": "anomaly",
+        "comment": "Isolation Forest标记6个异常点，占窗口5.00%；最近异常日为2025-04-24、2025-04-30、2025-05-17，属于数据驱动信号。"
+      },
+      {
+        "finding_id": "volume",
+        "comment": "最新成交量为67,932，为窗口平均成交量46,529的1.46倍，仅描述相对窗口均量。"
+      }
+    ],
+    "risks": [
+      "历史波动率、最大回撤和夏普比率仅反映样本内特征，不代表未来表现。",
+      "异常点不等同于基本面事件，平稳性结论仅针对检验设定与显著性水平。",
+      "RSI、MACD、量比等信号不构成买卖建议，应结合其他信息理解。"
+    ],
+    "methodology_note": "以上解读仅基于已校验的Pandas、statsmodels与IsolationForest证据；ADF原假设为存在单位根，夏普比率按无风险利率0近似，异常点按设定比例识别。"
+  },
+  "charts": [
+    {
+      "path": "market_overview.png",
+      "title": "价格结构、均线与异常点 / Price structure and anomalies",
+      "description": "收盘价、MA5/20/60、孤立森林异常标记与成交量"
+    },
+    {
+      "path": "momentum_risk.png",
+      "title": "RSI14 与 MACD 动能 / Momentum oscillators",
+      "description": "RSI14 超买超卖区间、MACD、信号线与柱状图"
+    },
+    {
+      "path": "risk_path.png",
+      "title": "回撤路径与年化波动 / Drawdown and volatility",
+      "description": "窗口内回撤路径与 10 日滚动波动率年化值"
+    }
+  ],
+  "validation": {
+    "numeric_checks": [
+      {
+        "name": "window_minimum",
+        "passed": true,
+        "message": "分析窗口 120 行，要求 ≥60 且与指标窗口一致。",
+        "retryable": false
+      },
+      {
+        "name": "close_positive",
+        "passed": true,
+        "message": "收盘价必须全部为正的有限数值。",
+        "retryable": false
+      },
+      {
+        "name": "returns_range",
+        "passed": true,
+        "message": "日收益率必须在 [-100%, 100%] 内。",
+        "retryable": false
+      },
+      {
+        "name": "ma5_positive",
+        "passed": true,
+        "message": "MA5 必须为正的有限数值。",
+        "retryable": false
+      },
+      {
+        "name": "ma10_positive",
+        "passed": true,
+        "message": "MA10 必须为正的有限数值。",
+        "retryable": false
+      },
+      {
+        "name": "ma20_positive",
+        "passed": true,
+        "message": "MA20 必须为正的有限数值。",
+        "retryable": false
+      },
+      {
+        "name": "ma60_positive",
+        "passed": true,
+        "message": "MA60 必须为正的有限数值。",
+        "retryable": false
+      },
+      {
+        "name": "rsi_range",
+        "passed": true,
+        "message": "RSI14 必须为 [0,100] 内的有限数值，窗口实际范围 [27.42, 76.65]，摘要值 39.454617。",
+        "retryable": false
+      },
+      {
+        "name": "volatility_nonnegative",
+        "passed": true,
+        "message": "年化波动率必须为有限且非负的百分比，收到 16.150114。",
+        "retryable": false
+      },
+      {
+        "name": "drawdown_range",
+        "passed": true,
+        "message": "最大回撤必须在 [-100%, 0%] 内，收到 -13.210727。",
+        "retryable": false
+      },
+      {
+        "name": "sharpe_finite",
+        "passed": true,
+        "message": "夏普比率必须为有限数值（零波动时允许为 None）。",
+        "retryable": false
+      },
+      {
+        "name": "snapshot_finite",
+        "passed": true,
+        "message": "价格快照、区间收益与动量摘要必须为有限且内部一致的数值。",
+        "retryable": false
+      },
+      {
+        "name": "adf_pvalue_range",
+        "passed": true,
+        "message": "ADF 的 close 与 returns p 值必须在 [0,1] 内且统计量有限。",
+        "retryable": false
+      },
+      {
+        "name": "anomaly_labels_binary",
+        "passed": true,
+        "message": "异常标签必须全部为 0/1。",
+        "retryable": false
+      },
+      {
+        "name": "anomaly_count_range",
+        "passed": true,
+        "message": "异常数量 6（标签求和 6），预期范围 [1, 9]。",
+        "retryable": true,
+        "actual": 6,
+        "min_expected": 1,
+        "max_expected": 9
+      }
+    ],
+    "interpretation_issues": [],
+    "all_numeric_checks_passed": true,
+    "interpretation_grounded": true
+  },
+  "limitations": [
+    "历史统计与模型异常分数不构成未来预测、基本面结论或投资建议。",
+    "ADF 不显著只表示不能拒绝单位根原假设；不显著不等于证明序列非平稳。",
+    "默认样本为合成 CSV 时，仅用于技术演示，不代表真实上市公司。",
+    "在线 CodeInterpreter 的 SUCCESS 仅证明生成代码在本地内核中运行完成，不证明业务结论正确；数值权威仍是后端确定性工具，local 执行模式不等同于强隔离沙盒。"
+  ]
+}

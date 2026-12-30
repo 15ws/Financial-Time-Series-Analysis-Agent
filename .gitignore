@@ -1,0 +1,16 @@
+.env
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+outputs/*
+!outputs/.gitkeep
+tw_project/taskweaver_config.json
+tw_project/workspace/
+tw_project/logs/
+tw_project/experience/
+tw_project/plugins/
+.env.*
+!.env.example
